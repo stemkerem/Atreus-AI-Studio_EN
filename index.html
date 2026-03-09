@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atreus - AI Ürün Stüdyosu</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom Config for Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffcf9',
+                            100: '#fcede0',
+                            orange: '#f97316',   // Download btn
+                            purple: '#7c3aed',   // Generate btn
+                            dark: '#334155'      // Reposition btn
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Drag and Drop hover fix */
+        .dragover {
+            border-color: #f97316 !important;
+            background-color: #fff7ed !important;
+        }
+    </style>
+</head>
+
+<body class="bg-[#f6f8fb] text-slate-800 min-h-screen font-sans antialiased">
+
+    <!-- Top Navigation Bar -->
+    <nav class="w-full bg-white border-b border-slate-200 sticky top-0 z-50 mb-8 sm:mb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Logo & Brand Name -->
+            <div class="flex flex-row items-center gap-3 cursor-pointer">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-brand-purple flex items-center justify-center shadow-lg shadow-purple-500/20">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 22 22 22"></polygon>
+                        <polygon points="12 8 8 16 16 16"></polygon>
+                    </svg>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-slate-900">Atreus</span>
+            </div>
+
+            <!-- Optional Subtext / Nav Items -->
+            <div class="flex items-center gap-4 sm:gap-6">
+                <span class="text-xs sm:text-sm font-medium text-slate-500">GONAI AI Studio</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Grid -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start pb-10">
+
+        <!-- L E F T   C O L U M N -->
+        <div class="flex flex-col gap-6">
+
+            <!-- Card 1: Upload Your Product -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+                    <h2 class="text-xl font-bold text-slate-800">Ürününüzü Yükleyin</h2>
+
+                    <!-- Mode Toggle -->
+                    <div class="flex bg-slate-100/80 p-1 rounded-xl shadow-inner border border-slate-200/60 self-start">
+                        <button type="button" id="tabSingle"
+                            class="relative px-4 py-2 bg-white text-slate-800 text-sm font-bold rounded-lg shadow-sm transition-all duration-300">
+                            Tekli Fotoğraf
+                        </button>
+                        <button type="button" id="tabMulti"
+                            class="relative px-4 py-2 text-slate-500 hover:text-slate-700 text-sm font-medium rounded-lg transition-all duration-300">
+                            Çoklu Fotoğraf
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. Görsel (Zorunlu) -->
+                <div class="relative w-full aspect-square sm:aspect-[4/3]">
+                    <input type="file" id="file1" accept="image/*" class="hidden">
+
+                    <!-- Empty State -->
+                    <label id="uploadArea1" for="file1"
+                        class="absolute inset-0 cursor-pointer flex flex-col items-center justify-center bg-brand-50 border-2 border-dashed border-[#e2d5c8] hover:border-brand-orange hover:bg-orange-50/30 rounded-2xl transition-all duration-300">
+                        <div class="bg-white p-4 rounded-full shadow-sm mb-4">
+                            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-700">1. Ürün <span class="text-red-500">*</span></h3>
+                        <p class="text-sm text-slate-500 mt-1 max-w-[240px] text-center">Dosyanızı sürükleyip bırakın
+                            veya seçmek için tıklayın</p>
+                        <p class="text-xs text-slate-400 mt-4 font-medium">JPG, PNG, WebP destekler</p>
+                    </label>
+
+                    <!-- Filled State (Preview) -->
+                    <div id="previewArea1"
+                        class="hidden absolute inset-0 bg-slate-100 rounded-2xl overflow-hidden flex flex-col relative border border-slate-200">
+                        <!-- Çarpı butonu -->
+                        <button id="clearFile1"
+                            class="absolute top-4 right-4 z-20 w-8 h-8 bg-white/90 hover:bg-white text-slate-600 rounded-full flex items-center justify-center shadow-md transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+
+                        <div class="flex-1 w-full relative flex items-center justify-center p-4">
+                            <img id="imagePreview1" src=""
+                                class="max-w-full max-h-full object-contain mix-blend-multiply z-10" />
+                        </div>
+
+                        <!-- Alt Bilgi Bantı -->
+                        <div
+                            class="bg-white/90 backdrop-blur-md p-4 flex flex-col items-center justify-center border-t border-slate-200 z-20 relative">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></span>
+                                <span id="fileNameDisplay1"
+                                    class="text-xs font-semibold text-green-600 text-center truncate max-w-[200px]">Ürün
+                                    konumlandırıldı ve hazır!</span>
+                            </div>
+                            <label for="file1"
+                                class="w-full sm:w-2/3 py-2.5 bg-brand-dark hover:bg-slate-700 text-white rounded-lg text-sm font-semibold text-center cursor-pointer transition-colors shadow-sm">
+                                Ürünü Değiştir
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. ve 3. Görseller (Opsiyonel) - Varsayılan Olarak Gizli -->
+                <div id="multiplePhotosContainer"
+                    class="hidden mt-6 pt-6 border-t border-slate-100 animate-[fadeIn_0.3s_ease-out]">
+
+                    <div class="grid grid-cols-2 gap-4">
+
+                        <!-- File 2 -->
+                        <div class="relative w-full aspect-[4/3]">
+                            <input type="file" id="file2" accept="image/*" class="hidden">
+                            <label id="uploadArea2" for="file2"
+                                class="absolute inset-0 cursor-pointer flex flex-col items-center justify-center bg-slate-50 border border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-100 rounded-xl transition-all duration-300">
+                                <svg class="w-5 h-5 text-slate-400 mb-2" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                <span class="text-xs font-medium text-slate-500">2. Ürün</span>
+                            </label>
+                            <!-- Preview 2 -->
+                            <div id="previewArea2"
+                                class="hidden absolute inset-0 bg-white rounded-xl border border-slate-200 overflow-hidden group">
+                                <button id="clearFile2"
+                                    class="absolute top-2 right-2 z-20 w-6 h-6 bg-white/90 hover:bg-white text-slate-600 rounded-full flex items-center justify-center shadow-md transition-all opacity-0 group-hover:opacity-100">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                                <img id="imagePreview2" src=""
+                                    class="w-full h-full object-contain p-2 mix-blend-multiply" />
+                                <div
+                                    class="absolute bottom-0 inset-x-0 bg-white/90 backdrop-blur-sm p-1.5 border-t border-slate-100 flex justify-center">
+                                    <span id="fileNameDisplay2"
+                                        class="text-[10px] font-bold text-slate-600 truncate px-2"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File 3 -->
+                        <div class="relative w-full aspect-[4/3]">
+                            <input type="file" id="file3" accept="image/*" class="hidden">
+                            <label id="uploadArea3" for="file3"
+                                class="absolute inset-0 cursor-pointer flex flex-col items-center justify-center bg-slate-50 border border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-100 rounded-xl transition-all duration-300">
+                                <svg class="w-5 h-5 text-slate-400 mb-2" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                <span class="text-xs font-medium text-slate-500">3. Ürün</span>
+                            </label>
+                            <!-- Preview 3 -->
+                            <div id="previewArea3"
+                                class="hidden absolute inset-0 bg-white rounded-xl border border-slate-200 overflow-hidden group">
+                                <button id="clearFile3"
+                                    class="absolute top-2 right-2 z-20 w-6 h-6 bg-white/90 hover:bg-white text-slate-600 rounded-full flex items-center justify-center shadow-md transition-all opacity-0 group-hover:opacity-100">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                                <img id="imagePreview3" src=""
+                                    class="w-full h-full object-contain p-2 mix-blend-multiply" />
+                                <div
+                                    class="absolute bottom-0 inset-x-0 bg-white/90 backdrop-blur-sm p-1.5 border-t border-slate-100 flex justify-center">
+                                    <span id="fileNameDisplay3"
+                                        class="text-[10px] font-bold text-slate-600 truncate px-2"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Card 2: Describe Your Scene -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                <h2 class="text-xl font-bold mb-4 text-slate-800">Sahnenizi Tanımlayın</h2>
+
+                <!-- Quick Prompt Chips -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button type="button"
+                        class="prompt-chip px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition-colors border border-slate-200"
+                        data-prompt="Feature this product in a stylish home office with big windows, professional lighting, and modern decor.">Modern
+                        Ofis</button>
+                    <button type="button"
+                        class="prompt-chip px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition-colors border border-slate-200"
+                        data-prompt="Place this product in a cozy living room with warm lighting and minimalist Scandinavian aesthetic.">İskandinav
+                        Salon</button>
+                    <button type="button"
+                        class="prompt-chip px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition-colors border border-slate-200"
+                        data-prompt="Display this product outdoors on a sunny terrace with green plants gracefully blurred in the background.">Doğal
+                        Teras</button>
+                </div>
+
+                <textarea id="prompt" rows="3"
+                    class="custom-scrollbar w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10 rounded-xl focus:outline-none text-slate-700 resize-none transition-all placeholder-slate-400 text-sm"
+                    placeholder="Örn: Bu koltuğu modern ve güneş alan bir stil sahibi İskandinav tarzı oturma odasında sergile..."></textarea>
+
+                <button id="submitBtn"
+                    class="w-full mt-6 py-4 bg-brand-purple hover:bg-[#6d28d9] text-white rounded-xl font-bold text-base shadow-lg shadow-purple-500/30 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                    Görseli Oluştur
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- R I G H T   C O L U M N -->
+        <div
+            class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 flex flex-col lg:sticky lg:top-8 transition-all duration-300">
+            <h2 class="text-xl font-bold mb-4 text-slate-800">Yaşam Alanı Görseliniz</h2>
+
+            <div id="resultContainer"
+                class="relative w-full flex flex-col rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 min-h-[300px] sm:min-h-[400px] transition-all duration-300">
+
+                <!-- State 1: Empty (Ready to Create) -->
+                <div id="stateEmpty"
+                    class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 rounded-2xl m-2">
+                    <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-700">Üretmeye Hazır</h3>
+                    <p class="text-sm text-slate-500 mt-2 max-w-[250px]">Bir ürün görseli yükleyin ve sahnenizi
+                        açıklayın, sonucu burada görün.</p>
+                </div>
+
+                <!-- State 2: Loading (Processing AI) -->
+                <div id="stateLoading"
+                    class="hidden absolute inset-0 z-10 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center">
+                    <div class="relative w-16 h-16 mb-4">
+                        <div class="absolute inset-0 border-4 border-slate-100 rounded-full"></div>
+                        <div
+                            class="absolute inset-0 border-4 border-brand-purple rounded-full border-t-transparent animate-spin">
+                        </div>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800 animate-pulse">Yapay Zeka İşliyor...</h3>
+                    <p class="text-xs text-slate-500 mt-2">Sihir gerçekleşmek üzere, lütfen bekleyin.</p>
+                </div>
+
+                <!-- State 3: Final Image -->
+                <div id="stateImage" class="hidden relative w-full">
+                    <img id="finalImg" src="" class="w-full h-auto rounded-2xl shadow-sm border border-slate-200" />
+                </div>
+
+            </div>
+
+            <!-- Result Actions (Only visible in State 3) -->
+            <div id="resultActions" class="hidden mt-6 flex flex-col gap-4">
+
+                <!-- Prompt Info -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        <span class="font-bold text-slate-900 mr-1">Prompt:</span>
+                        <span id="displayPrompt" class="text-slate-600">...</span>
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center gap-3">
+                    <!-- Yeniden Başlat -->
+                    <button type="button" id="resetBtn"
+                        class="w-full sm:flex-1 py-3.5 px-4 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 text-slate-700 rounded-xl font-semibold text-sm transition-all shadow-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                            </path>
+                        </svg>
+                        Yeniden Seç
+                    </button>
+                    <!-- İndir -->
+                    <button type="button" id="downloadBtn"
+                        class="w-full sm:flex-1 py-3.5 px-4 bg-brand-orange hover:bg-[#ea580c] text-white rounded-xl font-semibold text-sm transition-all shadow-md shadow-orange-500/20 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Görseli İndir
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="toast"
+        class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 bg-slate-900 text-white px-6 py-4 rounded-xl shadow-2xl transition-all duration-300 z-50 flex items-center border border-red-500/30">
+        <svg class="w-5 h-5 mr-3 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="toastMsg" class="font-medium text-sm">Bir hata oluştu!</span>
+    </div>
+
+    <script>
+        // Webhook URL
+        const WEBHOOK_URL = "https://gonai.app.n8n.cloud/webhook/af77da54-6b6f-4733-8958-dfef592e18f1";
+
+        /* --- UI Elements --- */
+        // Tabs
+        const tabSingle = document.getElementById('tabSingle');
+        const tabMulti = document.getElementById('tabMulti');
+        const multiplePhotosContainer = document.getElementById('multiplePhotosContainer');
+
+        // File 1
+        const file1 = document.getElementById('file1');
+        const uploadArea1 = document.getElementById('uploadArea1');
+        const previewArea1 = document.getElementById('previewArea1');
+        const imagePreview1 = document.getElementById('imagePreview1');
+        const clearFile1 = document.getElementById('clearFile1');
+
+        // File 2
+        const file2 = document.getElementById('file2');
+        const uploadArea2 = document.getElementById('uploadArea2');
+        const previewArea2 = document.getElementById('previewArea2');
+        const imagePreview2 = document.getElementById('imagePreview2');
+        const clearFile2 = document.getElementById('clearFile2');
+
+        // File 3
+        const file3 = document.getElementById('file3');
+        const uploadArea3 = document.getElementById('uploadArea3');
+        const previewArea3 = document.getElementById('previewArea3');
+        const imagePreview3 = document.getElementById('imagePreview3');
+        const clearFile3 = document.getElementById('clearFile3');
+
+        // Form elements
+        const promptInput = document.getElementById('prompt');
+        const submitBtn = document.getElementById('submitBtn');
+        const promptChips = document.querySelectorAll('.prompt-chip');
+
+        // Result Area elements
+        const stateEmpty = document.getElementById('stateEmpty');
+        const stateLoading = document.getElementById('stateLoading');
+        const stateImage = document.getElementById('stateImage');
+        const finalImg = document.getElementById('finalImg');
+        const resultActions = document.getElementById('resultActions');
+        const displayPrompt = document.getElementById('displayPrompt');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // Toast
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // Global State
+        let isMultiMode = false;
+
+        // --- Tab İşlemleri ---
+        const switchTab = (mode) => {
+            isMultiMode = mode === 'multi';
+
+            if (isMultiMode) {
+                // Çoklu Fotoğraf Seçili
+                tabMulti.className = "relative px-4 py-2 bg-white text-slate-800 text-sm font-bold rounded-lg shadow-sm transition-all duration-300";
+                tabSingle.className = "relative px-4 py-2 text-slate-500 hover:text-slate-700 text-sm font-medium rounded-lg transition-all duration-300";
+                multiplePhotosContainer.classList.remove('hidden');
+            } else {
+                // Tekli Fotoğraf Seçili
+                tabSingle.className = "relative px-4 py-2 bg-white text-slate-800 text-sm font-bold rounded-lg shadow-sm transition-all duration-300";
+                tabMulti.className = "relative px-4 py-2 text-slate-500 hover:text-slate-700 text-sm font-medium rounded-lg transition-all duration-300";
+                multiplePhotosContainer.classList.add('hidden');
+            }
+        };
+
+        tabSingle.addEventListener('click', () => switchTab('single'));
+        tabMulti.addEventListener('click', () => switchTab('multi'));
+
+        // Toast Fonksiyonu
+        const showError = (message) => {
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 5000);
+        };
+
+        // --- Dosya İşlemleri (Preview & Clear) ---
+        const setupFileUploader = (fileInput, uploadArea, previewArea, imagePreview, clearBtn, fileNameDisplay) => {
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const url = URL.createObjectURL(file);
+                    imagePreview.src = url;
+                    if (fileNameDisplay) fileNameDisplay.textContent = file.name;
+                    uploadArea.classList.add('hidden');
+                    previewArea.classList.remove('hidden');
+                }
+            });
+
+            clearBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                fileInput.value = '';
+                imagePreview.src = '';
+                previewArea.classList.add('hidden');
+                uploadArea.classList.remove('hidden');
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(e.dataTransfer.files[0]);
+                    fileInput.files = dataTransfer.files;
+                    fileInput.dispatchEvent(new Event('change'));
+                }
+            });
+        };
+
+        setupFileUploader(file1, uploadArea1, previewArea1, imagePreview1, clearFile1, document.getElementById('fileNameDisplay1'));
+        setupFileUploader(file2, uploadArea2, previewArea2, imagePreview2, clearFile2, document.getElementById('fileNameDisplay2'));
+        setupFileUploader(file3, uploadArea3, previewArea3, imagePreview3, clearFile3, document.getElementById('fileNameDisplay3'));
+
+        // --- Prompt Chips ---
+        promptChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                promptInput.value = chip.getAttribute('data-prompt');
+            });
+        });
+
+        // --- ImgBB Fotoğraf Yükleyici ---
+        const IMGBB_API_KEY = "aef733c2d9cd53bcdc7f526d5e46ada5";
+
+        const uploadToImgBB = async (file) => {
+            if (!file) return '';
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Fotoğraf yükleme sunucusu yanıt vermedi.');
+
+                const data = await response.json();
+                return data.data.url; // ImgBB'den dönen direkt resim URL'si
+            } catch (error) {
+                console.error("ImgBB Yükleme Hatası:", error);
+                throw new Error("Fotoğraflar yüklenirken bir sorun oluştu.");
+            }
+        };
+
+        // --- Submit İşlemi ---
+        submitBtn.addEventListener('click', async () => {
+            if (!file1.files[0]) {
+                showError("Lütfen ana ürün görselini yükleyin.");
+                return;
+            }
+            if (!promptInput.value.trim()) {
+                showError("Lütfen bir sahne tanımı (prompt) girin.");
+                return;
+            }
+
+            stateEmpty.classList.add('hidden');
+            stateImage.classList.add('hidden');
+            resultActions.classList.add('hidden');
+            resultContainer.classList.add('min-h-[300px]', 'sm:min-h-[400px]', 'bg-slate-50', 'border', 'border-slate-200');
+            stateLoading.classList.remove('hidden');
+
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                İşleniyor...
+            `;
+
+            try {
+                // Eğer Tekli Fotoğraf modu seçiliyse, file2 ve file3'ü okumaya çalışma, boş yolla.
+                const userFile2 = isMultiMode ? file2.files[0] : null;
+                const userFile3 = isMultiMode ? file3.files[0] : null;
+
+                // Görselleri ImgBB'ye yükle ve URL'lerini al
+                const [url_1, url_2, url_3] = await Promise.all([
+                    uploadToImgBB(file1.files[0]),
+                    uploadToImgBB(userFile2),
+                    uploadToImgBB(userFile3)
+                ]);
+
+                // Payload (Webhook'a gidecek veri)
+                const payload = {
+                    "1. Urun URLsi": url_1,
+                    "2. Urun URLsi": url_2,
+                    "3. Urun URLsi": url_3,
+                    "İstediğiniz ürün çıktısını açıklayın": promptInput.value.trim()
+                };
+
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error(`Sunucu hatası: ${response.status}`);
+
+                // Metin olarak yanıtı al (JSON parse hatasını önlemek için)
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    result = responseText; // JSON değilse string olarak tut
+                }
+
+                let imageUrl = '';
+
+                if (typeof result === 'string' && result.startsWith('http')) {
+                    imageUrl = result.trim();
+                } else if (result) {
+                    // Düz obje veya array içindeki final_image
+                    if (result.final_image) {
+                        imageUrl = result.final_image;
+                    } else if (Array.isArray(result) && result[0]?.final_image) {
+                        imageUrl = result[0].final_image;
+                    } else {
+                        // Derinlemesine (recursive) URL arayan bir fallback
+                        const traverseForUrl = (obj) => {
+                            if (!obj) return null;
+                            if (typeof obj === 'string' && obj.startsWith('http')) return obj;
+                            if (typeof obj === 'object') {
+                                for (let key in obj) {
+                                    if (typeof obj[key] === 'string' && obj[key].startsWith('http')) return obj[key];
+                                    if (typeof obj[key] === 'object') {
+                                        const found = traverseForUrl(obj[key]);
+                                        if (found) return found;
+                                    }
+                                }
+                            }
+                            return null;
+                        };
+                        imageUrl = traverseForUrl(result);
+                    }
+                }
+
+                if (!imageUrl) throw new Error('Yanıtta geçerli bir görsel linki bulunamadı. Yanıt: ' + responseText.substring(0, 150));
+
+                finalImg.src = imageUrl;
+                displayPrompt.textContent = promptInput.value;
+
+                downloadBtn.onclick = () => forceDownloadFile(imageUrl, "Atreus_AI_Urun.png");
+
+                stateLoading.classList.add('hidden');
+
+                // Resim alanına tam oturması için dış çerçevenin minimum yükseklik ve arkaplanını kaldır
+                resultContainer.classList.remove('min-h-[300px]', 'sm:min-h-[400px]', 'bg-slate-50', 'border', 'border-slate-200');
+
+                stateImage.classList.remove('hidden');
+                resultActions.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Webhook Error:", error);
+                showError(error.message || "Görsel işlenirken bir sorun oluştu.");
+
+                stateLoading.classList.add('hidden');
+                stateEmpty.classList.remove('hidden');
+                resultContainer.classList.add('min-h-[300px]', 'sm:min-h-[400px]', 'bg-slate-50', 'border', 'border-slate-200');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
+        });
+
+        // --- Zorunlu İndirme ---
+        const forceDownloadFile = async (url, filename) => {
+            const originalHtml = downloadBtn.innerHTML;
+            downloadBtn.disabled = true;
+            downloadBtn.innerHTML = `
+                <svg class="w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                İndiriliyor...
+            `;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Ağ hatası");
+
+                const blob = await response.blob();
+                const objectUrl = window.URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = objectUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                window.URL.revokeObjectURL(objectUrl);
+            } catch (error) {
+                console.error("Download Error:", error);
+                showError('İndirme sırasında bir hata oluştu. Lütfen resme sağ tıklayıp kaydedin.');
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.innerHTML = originalHtml;
+            }
+        };
+
+        // --- Yeniden Başla ---
+        resetBtn.addEventListener('click', () => {
+            stateImage.classList.add('hidden');
+            resultActions.classList.add('hidden');
+            stateEmpty.classList.remove('hidden');
+            resultContainer.classList.add('min-h-[300px]', 'sm:min-h-[400px]', 'bg-slate-50', 'border', 'border-slate-200');
+            finalImg.src = '';
+        });
+
+    </script>
+</body>
+
+</html>
